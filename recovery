@@ -1,22 +1,22 @@
-echo "===== REPOSITORY ====="
-pwd
-git branch --show-current
-git status --short
+echo "===== RECOVERY INSTANCE PROFILE LOGIC ====="
+sed -n '55,105p' terraform/stacks/recovery/main.tf
 
 echo
-echo "===== EXISTING SSM BOOTSTRAP IMPLEMENTATION ====="
-find collections/ansible_collections/ire_platform/aws/roles \
-  -maxdepth 2 -type d -iname '*ssm*' 2>/dev/null
+echo "===== SSM ENDPOINT CONFIGURATION ====="
+sed -n '555,595p' \
+  terraform/environments/sandbox/config/platform.tfvars
 
 echo
-echo "===== RECOVERY PLAYBOOKS ====="
-find playbooks/recovery \
-  -maxdepth 2 -type f 2>/dev/null
+echo "===== REPOSITORY TOP LEVEL ====="
+ls -la
 
 echo
-echo "===== ENTERPRISE CONFIGURATION REFERENCES ====="
-grep -RniE \
-  'AmazonSSMManagedInstanceCore|iam_instance_profile|ssmmessages|ec2messages|com\.amazonaws\..*\.ssm' \
-  terraform/environments/sandbox/config \
-  terraform/stacks/recovery \
-  2>/dev/null | head -80
+echo "===== AVAILABLE BRANCHES ====="
+git branch -a
+
+echo
+echo "===== ANSIBLE CONTENT LOCATIONS ====="
+find . -maxdepth 4 -type d \
+  \( -iname '*ansible*' -o -iname '*playbook*' -o -iname '*recovery*' \) \
+  -not -path './.git/*' \
+  2>/dev/null | head -50
