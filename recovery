@@ -1,31 +1,22 @@
-echo "===== ACTIVE SSM PLATFORM SETTINGS ====="
-grep -n -C 5 -E \
-  'persistent_ssm|ssm_instance_profile|ssm_endpoints|ssm_management|enable_ssm' \
-  terraform/environments/sandbox/config/platform.tfvars \
-  terraform/stacks/platform/*.tf \
-  2>/dev/null | head -130
+echo "===== ACTIVE SSM CONFIGURATION ====="
+grep -RniE \
+  'ssm_instance_profile_name|persistent_ssm|ssm_management|ssm_endpoints' \
+  terraform/stacks/platform \
+  terraform/environments/sandbox/config \
+  2>/dev/null | head -65
 
 echo
-echo "===== RECOVERY WORKLOAD ACCESS SETTINGS ====="
-grep -n -C 5 -E \
-  'access_method|management_windows|protected_linux|protected_windows|ami_ssm_parameter' \
+echo "===== EXISTING RECOVERY WORKLOADS ====="
+grep -n -E \
+  'demo_ec2_enabled|access_method|protected_linux|management_linux|ami_id' \
   terraform/environments/sandbox/config/recovery.tfvars \
-  2>/dev/null | head -120
+  | head -60
 
 echo
-echo "===== EXISTING ANSIBLE ROLES ====="
+echo "===== ANSIBLE ROLES AND PLAYBOOKS ====="
 find collections/ansible_collections \
-  -maxdepth 6 -type d -name roles -print
+  -maxdepth 5 -type d -name roles -print
 
-echo
-echo "===== EXISTING PLAYBOOK FILES ====="
-find playbooks -maxdepth 3 -type f \
-  \( -name '*.yml' -o -name '*.yaml' \) \
-  2>/dev/null | head -60
-
-echo
-echo "===== SSM RELATED MODULES ====="
-find terraform/modules \
-  -maxdepth 2 -type d \
-  \( -iname '*ssm*' -o -iname '*endpoint*' -o -iname '*iam*' \) \
-  -print
+find playbooks \
+  -maxdepth 2 -type f -name '*.yml' \
+  | head -35
