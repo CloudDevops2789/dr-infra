@@ -1,22 +1,31 @@
-echo "===== RECOVERY INSTANCE PROFILE LOGIC ====="
-sed -n '55,105p' terraform/stacks/recovery/main.tf
+echo "===== ACTIVE SSM PLATFORM SETTINGS ====="
+grep -n -C 5 -E \
+  'persistent_ssm|ssm_instance_profile|ssm_endpoints|ssm_management|enable_ssm' \
+  terraform/environments/sandbox/config/platform.tfvars \
+  terraform/stacks/platform/*.tf \
+  2>/dev/null | head -130
 
 echo
-echo "===== SSM ENDPOINT CONFIGURATION ====="
-sed -n '555,595p' \
-  terraform/environments/sandbox/config/platform.tfvars
+echo "===== RECOVERY WORKLOAD ACCESS SETTINGS ====="
+grep -n -C 5 -E \
+  'access_method|management_windows|protected_linux|protected_windows|ami_ssm_parameter' \
+  terraform/environments/sandbox/config/recovery.tfvars \
+  2>/dev/null | head -120
 
 echo
-echo "===== REPOSITORY TOP LEVEL ====="
-ls -la
+echo "===== EXISTING ANSIBLE ROLES ====="
+find collections/ansible_collections \
+  -maxdepth 6 -type d -name roles -print
 
 echo
-echo "===== AVAILABLE BRANCHES ====="
-git branch -a
+echo "===== EXISTING PLAYBOOK FILES ====="
+find playbooks -maxdepth 3 -type f \
+  \( -name '*.yml' -o -name '*.yaml' \) \
+  2>/dev/null | head -60
 
 echo
-echo "===== ANSIBLE CONTENT LOCATIONS ====="
-find . -maxdepth 4 -type d \
-  \( -iname '*ansible*' -o -iname '*playbook*' -o -iname '*recovery*' \) \
-  -not -path './.git/*' \
-  2>/dev/null | head -50
+echo "===== SSM RELATED MODULES ====="
+find terraform/modules \
+  -maxdepth 2 -type d \
+  \( -iname '*ssm*' -o -iname '*endpoint*' -o -iname '*iam*' \) \
+  -print
