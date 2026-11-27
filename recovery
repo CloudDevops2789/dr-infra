@@ -1,0 +1,22 @@
+echo "===== REPOSITORY ====="
+pwd
+git branch --show-current
+git status --short
+
+echo
+echo "===== EXISTING SSM BOOTSTRAP IMPLEMENTATION ====="
+find collections/ansible_collections/ire_platform/aws/roles \
+  -maxdepth 2 -type d -iname '*ssm*' 2>/dev/null
+
+echo
+echo "===== RECOVERY PLAYBOOKS ====="
+find playbooks/recovery \
+  -maxdepth 2 -type f 2>/dev/null
+
+echo
+echo "===== ENTERPRISE CONFIGURATION REFERENCES ====="
+grep -RniE \
+  'AmazonSSMManagedInstanceCore|iam_instance_profile|ssmmessages|ec2messages|com\.amazonaws\..*\.ssm' \
+  terraform/environments/sandbox/config \
+  terraform/stacks/recovery \
+  2>/dev/null | head -80
