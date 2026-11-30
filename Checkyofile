@@ -1,21 +1,17 @@
-echo "===== FIREWALL ZONE IMPLEMENTATION ====="
-
-grep -Rn -C 8 \
-  --include='*.tf' \
-  'network_firewall_zone_cidrs' \
-  terraform/stacks/inspection
+echo "===== DISCOVERY PLAYBOOK ====="
+cat playbooks/recovery/discover_restored_instance.yml
 
 echo
-echo "===== FIREWALL RULE TRANSLATION ====="
-
-grep -Rn -C 5 \
-  --include='*.tf' \
-  -E 'source_zone|destination_zone|network_firewall_rules_string' \
-  terraform/stacks/inspection
+echo "===== ROLE INPUTS AND CONTROL FLAGS ====="
+grep -RnE \
+  'restored_instance|instance_id|aws_region|region:|associate|authorize|allow_|approved|ssm_|profile' \
+  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks \
+  | head -100
 
 echo
-echo "===== FIREWALL LOGGING CONFIG ====="
+echo "===== ANSIBLE VALIDATION ====="
+git diff --check
 
-grep -n -A 70 \
-  'Network Firewall Logging' \
-  terraform/environments/sandbox/config/inspection.tfvars
+echo
+echo "===== CURRENT BRANCH ====="
+git branch --show-current
