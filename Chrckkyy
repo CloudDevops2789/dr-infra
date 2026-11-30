@@ -1,28 +1,19 @@
-echo "===== PLATFORM PEERING CONFIG ====="
-
-sed -n '470,535p' \
-  terraform/environments/sandbox/config/platform.tfvars
-
-echo
-echo "===== CORE RECOVERY SG RULES ====="
-
-grep -n -A 12 -B 3 \
-  'security_group.*"core"' \
-  terraform/environments/sandbox/config/platform-network-policy.tfvars
-echo "===== DISCOVERY PLAYBOOK ====="
-cat playbooks/recovery/discover_restored_instance.yml
+echo "===== RECOVERY ROLE INPUT VALIDATION ====="
+sed -n '1,65p' \
+  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks/main.yml
 
 echo
-echo "===== ROLE INPUTS AND CONTROL FLAGS ====="
+echo "===== APPROVED PROFILE INPUTS ====="
+sed -n '105,120p' \
+  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks/main.yml
+
+echo
+echo "===== ASSUME ROLE INPUT CONTRACT ====="
 grep -RnE \
-  'restored_instance|instance_id|aws_region|region:|associate|authorize|allow_|approved|ssm_|profile' \
-  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks \
-  | head -100
+  'assume_role_aws_auth|assume_role_region|assume_role_arn|assume_role_application_name' \
+  collections/ansible_collections/ire_platform/aws/roles/assume_role \
+  | head -35
 
 echo
-echo "===== ANSIBLE VALIDATION ====="
-git diff --check
-
-echo
-echo "===== CURRENT BRANCH ====="
-git branch --show-current
+echo "===== GIT PUSH STATUS ====="
+git status -sb
