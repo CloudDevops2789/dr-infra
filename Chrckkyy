@@ -9,3 +9,20 @@ echo "===== CORE RECOVERY SG RULES ====="
 grep -n -A 12 -B 3 \
   'security_group.*"core"' \
   terraform/environments/sandbox/config/platform-network-policy.tfvars
+echo "===== DISCOVERY PLAYBOOK ====="
+cat playbooks/recovery/discover_restored_instance.yml
+
+echo
+echo "===== ROLE INPUTS AND CONTROL FLAGS ====="
+grep -RnE \
+  'restored_instance|instance_id|aws_region|region:|associate|authorize|allow_|approved|ssm_|profile' \
+  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks \
+  | head -100
+
+echo
+echo "===== ANSIBLE VALIDATION ====="
+git diff --check
+
+echo
+echo "===== CURRENT BRANCH ====="
+git branch --show-current
