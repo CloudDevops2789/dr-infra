@@ -1,19 +1,16 @@
-echo "===== RECOVERY ROLE INPUT VALIDATION ====="
-sed -n '1,65p' \
-  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks/main.yml
+I've started working on the SSM bootstrap automation for the Commvault-recovered Linux servers.
 
-echo
-echo "===== APPROVED PROFILE INPUTS ====="
-sed -n '105,120p' \
-  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks/main.yml
+As part of the initial validation, we successfully associated an SSM-enabled IAM instance profile with the recovered EC2 instance. We also have the SSM VPC endpoints configured in our IRE, so the instances can communicate privately with AWS Systems Manager without requiring internet access.
 
-echo
-echo "===== ASSUME ROLE INPUT CONTRACT ====="
-grep -RnE \
-  'assume_role_aws_auth|assume_role_region|assume_role_arn|assume_role_application_name' \
-  collections/ansible_collections/ire_platform/aws/roles/assume_role \
-  | head -35
+The challenge is at the operating system level. Even though the IAM permissions and network connectivity are in place, the recovered server isn't registering with Systems Manager. We suspect the SSM Agent may be missing, disabled, or not configured correctly.
 
-echo
-echo "===== GIT PUSH STATUS ====="
-git status -sb
+Without root access  we can't simply log in and install or start the agent.
+
+So I'm evaluating two approaches.
+
+The first is to have the required SSM Agent installation and configuration completed before the workload is restored, wherever that's feasible , preferrably prior to the backup 
+
+The second is an offline recovery approach using a temporary EC2 helper instance. We'd stop the recovered server, detach its root EBS volume, attach it to an SSM-managed helper instance, perform the necessary agent installation or configuration changes, and then reattach the volume to the original instance.
+The second approach is easier said than done , But i am testing it on POC in my personal AWS account and thats going well so far . 
+
+Before we finalize the approach, I'd like to get everyones ecommendation on the intended recovery pattern. Particularly, should we standardize on the offline helper approach for workloads where OS-level access isn't available, or is there another supported bootstrap mechanism we should be considering?
