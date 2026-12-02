@@ -1,16 +1,347 @@
-I've started working on the SSM bootstrap automation for the Commvault-recovered Linux servers.
 
-As part of the initial validation, we successfully associated an SSM-enabled IAM instance profile with the recovered EC2 instance. We also have the SSM VPC endpoints configured in our IRE, so the instances can communicate privately with AWS Systems Manager without requiring internet access.
+# ============================================================
+# Fairview IRE - Linux Offline SSM Recovery
+# AAP Job Templates
+# ============================================================
 
-The challenge is at the operating system level. Even though the IAM permissions and network connectivity are in place, the recovered server isn't registering with Systems Manager. We suspect the SSM Agent may be missing, disabled, or not configured correctly.
+# ------------------------------------------------------------
+# Discovery and read-only validation
+# ------------------------------------------------------------
 
-Without root access  we can't simply log in and install or start the agent.
+- name: "F:IRE Linux Recovery - Discover Restored EC2"
+  description: "Discover Commvault-restored Linux EC2 and SSM prerequisites."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/discover_restored_instance.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
 
-So I'm evaluating two approaches.
+- name: "F:IRE Linux Recovery - Linux Recovery Preflight"
+  description: "Validate initial Linux EC2 recovery prerequisites."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/preflight_linux_offline.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
 
-The first is to have the required SSM Agent installation and configuration completed before the workload is restored, wherever that's feasible , preferrably prior to the backup 
+- name: "F:IRE Linux Recovery - Assess Linux Recovery State"
+  description: "Assess target EC2 and restored root EBS state."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/assess_linux_recovery_state.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
 
-The second is an offline recovery approach using a temporary EC2 helper instance. We'd stop the recovered server, detach its root EBS volume, attach it to an SSM-managed helper instance, perform the necessary agent installation or configuration changes, and then reattach the volume to the original instance.
-The second approach is easier said than done , But i am testing it on POC in my personal AWS account and thats going well so far . 
+- name: "F:IRE Linux Recovery - Validate Recovery Safety"
+  description: "Validate rollback snapshot and recovery safety requirements."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/validate_linux_recovery_safety.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
 
-Before we finalize the approach, I'd like to get everyones ecommendation on the intended recovery pattern. Particularly, should we standardize on the offline helper approach for workloads where OS-level access isn't available, or is there another supported bootstrap mechanism we should be considering?
+- name: "F:IRE Linux Recovery - Reconcile Recovery Operation"
+  description: "Read persisted recovery operation and claim state."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/reconcile_linux_recovery_operation.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Verify Recovery Operation"
+  description: "Verify recovery operation ownership and persisted state."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/verify_linux_recovery_operation.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+# ------------------------------------------------------------
+# Recovery initialization
+# ------------------------------------------------------------
+
+- name: "F:IRE Linux Recovery - Authorize Offline Recovery"
+  description: "Initialize or authorize a controlled offline recovery operation."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/authorize_linux_offline_execution.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+# ------------------------------------------------------------
+# Controlled EC2 / EBS operations
+# ------------------------------------------------------------
+
+- name: "F:IRE Linux Recovery - Execute Target Shutdown"
+  description: "Stop the authorized recovered Linux EC2 instance."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_recovery_shutdown.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Execute Root EBS Detach"
+  description: "Detach the approved root EBS from the stopped recovery target."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_root_detach.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Execute Helper EBS Attach"
+  description: "Attach the recovered root EBS to the SSM helper instance."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_helper_attach.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Reconcile Helper Attachment"
+  description: "Reconcile actual helper EBS attachment with recovery state."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/reconcile_linux_helper_attachment.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Execute Helper EBS Detach"
+  description: "Detach the recovered root EBS from the recovery helper."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_helper_detach.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Execute Root EBS Restore"
+  description: "Reattach the recovered root EBS to its original EC2 instance."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_root_restore.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+- name: "F:IRE Linux Recovery - Start Restored EC2"
+  description: "Start the recovered Linux EC2 after original root EBS restoration."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/execute_linux_restored_target_start.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+# ------------------------------------------------------------
+# Recovery finalization
+# ------------------------------------------------------------
+
+- name: "F:IRE Linux Recovery - Finalize Infrastructure Recovery"
+  description: "Persist terminal RecoveryValidated state after functional checks."
+  organization: "{{ aap_org }}"
+  project: "IRE Infrastructure as Code(CaC) Bootstrap"
+  playbook: "playbooks/recovery/finalize_linux_infrastructure_recovery.yml"
+  execution_environment: "CAC_Custom_EE"
+  inventory: "IRE-Inventory"
+  job_type: "run"
+  verbosity: 0
+  timeout: 0
+  allow_simultaneous: false
+  use_fact_cache: false
+  survey_enabled: false
+  become_enabled: false
+  diff_mode: false
+  ask_variables_on_launch: false
+  credentials:
+    - "Fairview Delinea AWS Credential"
+  extra_vars: {}
+
+
+vars
+# AWS environment
+recovered_aws_region: "us-east-2"
+recovered_expected_account_id: "<fairview-ire-account-id>"
+recovered_expected_vpc_id: "<ire-vpc-id>"
+
+# Recovery operation
+recovered_operation_bucket: "<ire-recovery-operations-bucket>"
+recovered_operation_id: "<new-unique-operation-id>"
+recovered_execution_id: "<new-unique-execution-id>"
+
+# Restored Linux EC2
+recovered_instance_id: "<commvault-restored-ec2-id>"
+recovered_root_volume_id: "<restored-root-ebs-id>"
+recovered_root_device_name: "/dev/xvda"
+
+# SSM recovery helper
+recovered_helper_instance_id: "<ssm-helper-ec2-id>"
+
+# Rollback protection
+recovered_rollback_snapshot_id: "<rollback-snapshot-id>"
+
+final:
+recovered_ssm_validation_command_id: "<successful-ssm-command-id>"
