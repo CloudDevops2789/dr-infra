@@ -1,16 +1,10 @@
 ROOT="/mnt/ire-recovered-root"
 
-echo "===== SEARCH SSM AGENT FILES ====="
-find "$ROOT/usr" "$ROOT/etc" "$ROOT/opt" \
-  -iname '*amazon*ssm*' -o -iname '*ssm-agent*' \
-  2>/dev/null | head -80
+echo "===== SSM REMEDIATOR SERVICE ====="
+cat "$ROOT/etc/systemd/system/ssm-remediator.service"
 
-echo "===== CHECK SYSTEMD UNIT SYMLINKS ====="
-find "$ROOT/etc/systemd" "$ROOT/usr/lib/systemd" \
-  -iname '*ssm*' 2>/dev/null
+echo "===== SERVICE ENABLEMENT ====="
+ls -l "$ROOT/etc/systemd/system/multi-user.target.wants/ssm-remediator.service"
 
-echo "===== CHECK INSTALLED RPM DATABASE ====="
-rpm --root "$ROOT" -q amazon-ssm-agent 2>&1 || true
-
-echo "===== INSPECT EXISTING AGENT DATA ====="
-ls -la "$ROOT/var/lib/amazon/ssm" | head -30
+echo "===== RECOVERED RPM DATABASE ====="
+ls -ld "$ROOT/usr/lib/sysimage/rpm" "$ROOT/var/lib/rpm" 2>/dev/null || true
