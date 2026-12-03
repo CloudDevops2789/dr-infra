@@ -1,18 +1,27 @@
 set -euo pipefail
 
 ROOT="/mnt/ire-recovered-root"
+RPM="/root/ire-repair/amazon-ssm-agent.rpm"
 
-# Unmount the read-only inspection filesystem
-umount "$ROOT"
+# Ensure we're operating on the recovered filesystem
+test "$(findmnt -n -o SOURCE --target "$ROOT")" = "/dev/nvme1n1p3"
 
-# Mount the recovered RHEL filesystem read-write
-# XFS journal recovery may occur during this mount
-mount -t xfs -o rw,nouuid,nosuid,nodev,noexec \
-  /dev/nvme1n1p3 "$ROOT"
+# Ensure the extraction tools are present
+command -v rpm2cpio
+command -v cpio
 
-# Disable the service that removes SSM Agent on boot
-rm -f \
-  "$ROOT/etc/systemd/system/multi-user.target.wants/ssm-remediator.service"
+echo "===== RESTORE SSM AGENT FILES ====="
 
-# Preserve the original service and script for audit
-echo "PASS - SSM removal service disabled"
+rpm2cpio "$RPM" |
+  (cd "$ROOT" && cpio -idm --no-absolute-filenames)
+
+echo "===== ENABLE SSM AGENT ON RECOVERED RHEL ====="
+
+systemctl --root="$ROOT" enable amazon-ssm-agent.service
+
+echo "===== CONFIRM RESTORATION ====="
+
+find "$ROOT" -type f -name amazon-ssm-agent -print
+systemctl --root="$ROOT" is-enabled amazon-ssm-agent.service
+
+echo "PASS - Offline SSM Agent files restored and service enabled"
