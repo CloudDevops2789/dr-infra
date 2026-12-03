@@ -1,45 +1,16 @@
-set -euo pipefail
-
 ROOT="/mnt/ire-recovered-root"
 
-echo "===== VERIFY READ-ONLY MOUNT ====="
-findmnt -T "$ROOT" -o SOURCE,TARGET,FSTYPE,OPTIONS
+echo "===== SEARCH SSM AGENT FILES ====="
+find "$ROOT/usr" "$ROOT/etc" "$ROOT/opt" \
+  -iname '*amazon*ssm*' -o -iname '*ssm-agent*' \
+  2>/dev/null | head -80
 
-echo "===== RECOVERED OPERATING SYSTEM ====="
-cat "$ROOT/etc/os-release"
+echo "===== CHECK SYSTEMD UNIT SYMLINKS ====="
+find "$ROOT/etc/systemd" "$ROOT/usr/lib/systemd" \
+  -iname '*ssm*' 2>/dev/null
 
-echo "===== SSM AGENT BINARIES ====="
-for file in \
-  "$ROOT/usr/bin/amazon-ssm-agent" \
-  "$ROOT/usr/local/bin/amazon-ssm-agent" \
-  "$ROOT/snap/amazon-ssm-agent/current/amazon-ssm-agent"
-do
-  if [ -e "$file" ]; then
-    ls -l "$file"
-  fi
-done
+echo "===== CHECK INSTALLED RPM DATABASE ====="
+rpm --root "$ROOT" -q amazon-ssm-agent 2>&1 || true
 
-echo "===== SSM SYSTEMD SERVICE FILES ====="
-for file in \
-  "$ROOT/usr/lib/systemd/system/amazon-ssm-agent.service" \
-  "$ROOT/lib/systemd/system/amazon-ssm-agent.service" \
-  "$ROOT/etc/systemd/system/amazon-ssm-agent.service"
-do
-  if [ -e "$file" ]; then
-    ls -l "$file"
-    sed -n '1,60p' "$file"
-  fi
-done
-
-echo "===== SSM INSTALLATION DIRECTORIES ====="
-for dir in \
-  "$ROOT/var/lib/amazon/ssm" \
-  "$ROOT/etc/amazon/ssm" \
-  "$ROOT/var/log/amazon/ssm"
-do
-  if [ -d "$dir" ]; then
-    ls -ld "$dir"
-  fi
-done
-
-echo "===== COMPLETED ====="
+echo "===== INSPECT EXISTING AGENT DATA ====="
+ls -la "$ROOT/var/lib/amazon/ssm" | head -30
