@@ -1,17 +1,19 @@
-echo "===== DISCOVERY PLAYBOOK ====="
-cat playbooks/recovery/discover_restored_instance.yml
+set -euo pipefail
 
-echo
-echo "===== ROLE INPUTS AND CONTROL FLAGS ====="
-grep -RnE \
-  'restored_instance|instance_id|aws_region|region:|associate|authorize|allow_|approved|ssm_|profile' \
-  collections/ansible_collections/ire_platform/aws/roles/recovered_instance_ssm/tasks \
-  | head -100
+# Verify the correct recovered EBS volume
+test "$(cat /sys/block/nvme1n1/device/serial | tr -d '[:space:]')" = "vol07454e13b6dce3574"
 
-echo
-echo "===== ANSIBLE VALIDATION ====="
-git diff --check
+# Verify the expected XFS root partition
+test "$(blkid -s TYPE -o value /dev/nvme1n1p3)" = "xfs"
 
-echo
-echo "===== CURRENT BRANCH ====="
-git branch --show-current
+# Ensure it is not already mounted
+test -z "$(findmnt -rn -S /dev/nvme1n1p3 -o TARGET)"
+
+mkdir -p /mnt/ire-recovered-root
+
+mount -t xfs \
+  -o ro,nouuid,norecovery,nosuid,nodev,noexec \
+  /dev/nvme1n1p3 \
+  /mnt/ire-recovered-root
+
+findmnt /mnt/ire-recovered-root
