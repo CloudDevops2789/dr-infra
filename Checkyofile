@@ -1,15 +1,17 @@
 set -euo pipefail
+
 cd /root/ire-repair
 
-curl -fL \
-  -o amazon-ssm-agent.rpm.sig \
-  "https://s3.us-east-2.amazonaws.com/amazon-ssm-us-east-2/latest/linux_amd64/amazon-ssm-agent.rpm.sig"
+echo "===== VERIFY AWS SIGNING KEY FINGERPRINT ====="
+gpg --show-keys --with-colons amazon-ssm-agent.gpg |
+  grep '^fpr:'
 
-gpg --show-keys --with-colons \
-  amazon-ssm-agent.gpg | grep '^fpr:'
+echo "===== CONVERT KEY TO GPGV KEYRING ====="
+gpg --dearmor < amazon-ssm-agent.gpg > ssm-trusted.gpg
 
-gpg --import amazon-ssm-agent.gpg
-
-gpg --verify \
+echo "===== VERIFY RPM SIGNATURE ====="
+gpgv --keyring ./ssm-trusted.gpg \
   amazon-ssm-agent.rpm.sig \
   amazon-ssm-agent.rpm
+
+echo "PASS - SSM Agent RPM signature verified"
