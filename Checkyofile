@@ -1,27 +1,8 @@
-set -euo pipefail
-
-ROOT="/mnt/ire-recovered-root"
-RPM="/root/ire-repair/amazon-ssm-agent.rpm"
-
-# Ensure we're operating on the recovered filesystem
-test "$(findmnt -n -o SOURCE --target "$ROOT")" = "/dev/nvme1n1p3"
-
-# Ensure the extraction tools are present
-command -v rpm2cpio
-command -v cpio
-
-echo "===== RESTORE SSM AGENT FILES ====="
-
-rpm2cpio "$RPM" |
-  (cd "$ROOT" && cpio -idm --no-absolute-filenames)
-
-echo "===== ENABLE SSM AGENT ON RECOVERED RHEL ====="
-
-systemctl --root="$ROOT" enable amazon-ssm-agent.service
-
-echo "===== CONFIRM RESTORATION ====="
-
-find "$ROOT" -type f -name amazon-ssm-agent -print
-systemctl --root="$ROOT" is-enabled amazon-ssm-agent.service
-
-echo "PASS - Offline SSM Agent files restored and service enabled"
+- recovery_state_target.instances[0].state.name == 'stopped'
+- recovery_state_volume.status == 'available'
+- (recovery_state_attachments | default([]) | length) == 0
+- >-
+  (recovery_state_target.instances[0].block_device_mappings
+  | default([])
+  | selectattr('device_name', 'equalto', recovered_root_device_name)
+  | list | length) == 0
