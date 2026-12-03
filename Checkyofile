@@ -1,21 +1,22 @@
 set -euo pipefail
 
-ROOT="/mnt/ire-recovered-root"
+mkdir -p /root/ire-repair
+cd /root/ire-repair
 
-echo "===== HELPER OPERATING SYSTEM ====="
-cat /etc/os-release | grep -E '^(NAME|VERSION_ID)='
-
-echo "===== RECOVERED OS ARCHITECTURE ====="
-file "$ROOT/usr/bin/bash"
-
-echo "===== INSTALLATION TOOLS ====="
-command -v dnf || true
-command -v rpm || true
-command -v curl || true
-
-echo "===== APPROVED RPM CONNECTIVITY ====="
-curl -IL --connect-timeout 5 --max-time 15 \
+curl -fL --retry 3 \
+  -o amazon-ssm-agent.rpm \
   "https://s3.us-east-2.amazonaws.com/amazon-ssm-us-east-2/latest/linux_amd64/amazon-ssm-agent.rpm"
 
-echo "===== CURRENT RECOVERY MOUNT ====="
-findmnt -T "$ROOT" -o SOURCE,TARGET,FSTYPE,OPTIONS
+echo "===== PACKAGE DETAILS ====="
+rpm -qp --queryformat \
+  '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}\n' \
+  amazon-ssm-agent.rpm
+
+echo "===== PACKAGE DEPENDENCIES ====="
+rpm -qp --requires amazon-ssm-agent.rpm
+
+echo "===== INSTALLATION SCRIPTLETS ====="
+rpm -qp --scripts amazon-ssm-agent.rpm
+
+echo "===== FILE CHECKSUM ====="
+sha256sum amazon-ssm-agent.rpm
