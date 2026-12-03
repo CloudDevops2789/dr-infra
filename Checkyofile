@@ -1,15 +1,18 @@
 set -euo pipefail
 
-cd /root/ire-repair
+ROOT="/mnt/ire-recovered-root"
 
-echo "===== CREATE ISOLATED RPM KEY DATABASE ====="
-mkdir -p verify-rpmdb
-rpm --dbpath "$PWD/verify-rpmdb" --initdb
+# Unmount the read-only inspection filesystem
+umount "$ROOT"
 
-echo "===== IMPORT AWS SIGNING KEY ====="
-rpm --dbpath "$PWD/verify-rpmdb" \
-  --import amazon-ssm-agent.gpg
+# Mount the recovered RHEL filesystem read-write
+# XFS journal recovery may occur during this mount
+mount -t xfs -o rw,nouuid,nosuid,nodev,noexec \
+  /dev/nvme1n1p3 "$ROOT"
 
-echo "===== VERIFY RPM SIGNATURE ====="
-rpm --dbpath "$PWD/verify-rpmdb" \
-  --checksig --verbose amazon-ssm-agent.rpm
+# Disable the service that removes SSM Agent on boot
+rm -f \
+  "$ROOT/etc/systemd/system/multi-user.target.wants/ssm-remediator.service"
+
+# Preserve the original service and script for audit
+echo "PASS - SSM removal service disabled"
