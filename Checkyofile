@@ -1,10 +1,21 @@
+set -euo pipefail
+
 ROOT="/mnt/ire-recovered-root"
 
-echo "===== SSM REMEDIATOR SERVICE ====="
-cat "$ROOT/etc/systemd/system/ssm-remediator.service"
+echo "===== HELPER OPERATING SYSTEM ====="
+cat /etc/os-release | grep -E '^(NAME|VERSION_ID)='
 
-echo "===== SERVICE ENABLEMENT ====="
-ls -l "$ROOT/etc/systemd/system/multi-user.target.wants/ssm-remediator.service"
+echo "===== RECOVERED OS ARCHITECTURE ====="
+file "$ROOT/usr/bin/bash"
 
-echo "===== RECOVERED RPM DATABASE ====="
-ls -ld "$ROOT/usr/lib/sysimage/rpm" "$ROOT/var/lib/rpm" 2>/dev/null || true
+echo "===== INSTALLATION TOOLS ====="
+command -v dnf || true
+command -v rpm || true
+command -v curl || true
+
+echo "===== APPROVED RPM CONNECTIVITY ====="
+curl -IL --connect-timeout 5 --max-time 15 \
+  "https://s3.us-east-2.amazonaws.com/amazon-ssm-us-east-2/latest/linux_amd64/amazon-ssm-agent.rpm"
+
+echo "===== CURRENT RECOVERY MOUNT ====="
+findmnt -T "$ROOT" -o SOURCE,TARGET,FSTYPE,OPTIONS
