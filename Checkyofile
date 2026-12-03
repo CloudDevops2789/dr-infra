@@ -2,16 +2,14 @@ set -euo pipefail
 
 cd /root/ire-repair
 
-echo "===== VERIFY AWS SIGNING KEY FINGERPRINT ====="
-gpg --show-keys --with-colons amazon-ssm-agent.gpg |
-  grep '^fpr:'
+echo "===== CREATE ISOLATED RPM KEY DATABASE ====="
+mkdir -p verify-rpmdb
+rpm --dbpath "$PWD/verify-rpmdb" --initdb
 
-echo "===== CONVERT KEY TO GPGV KEYRING ====="
-gpg --dearmor < amazon-ssm-agent.gpg > ssm-trusted.gpg
+echo "===== IMPORT AWS SIGNING KEY ====="
+rpm --dbpath "$PWD/verify-rpmdb" \
+  --import amazon-ssm-agent.gpg
 
 echo "===== VERIFY RPM SIGNATURE ====="
-gpgv --keyring ./ssm-trusted.gpg \
-  amazon-ssm-agent.rpm.sig \
-  amazon-ssm-agent.rpm
-
-echo "PASS - SSM Agent RPM signature verified"
+rpm --dbpath "$PWD/verify-rpmdb" \
+  --checksig --verbose amazon-ssm-agent.rpm
