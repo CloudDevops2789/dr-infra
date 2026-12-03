@@ -1,19 +1,45 @@
 set -euo pipefail
 
-# Verify the correct recovered EBS volume
-test "$(cat /sys/block/nvme1n1/device/serial | tr -d '[:space:]')" = "vol07454e13b6dce3574"
+ROOT="/mnt/ire-recovered-root"
 
-# Verify the expected XFS root partition
-test "$(blkid -s TYPE -o value /dev/nvme1n1p3)" = "xfs"
+echo "===== VERIFY READ-ONLY MOUNT ====="
+findmnt -T "$ROOT" -o SOURCE,TARGET,FSTYPE,OPTIONS
 
-# Ensure it is not already mounted
-test -z "$(findmnt -rn -S /dev/nvme1n1p3 -o TARGET)"
+echo "===== RECOVERED OPERATING SYSTEM ====="
+cat "$ROOT/etc/os-release"
 
-mkdir -p /mnt/ire-recovered-root
+echo "===== SSM AGENT BINARIES ====="
+for file in \
+  "$ROOT/usr/bin/amazon-ssm-agent" \
+  "$ROOT/usr/local/bin/amazon-ssm-agent" \
+  "$ROOT/snap/amazon-ssm-agent/current/amazon-ssm-agent"
+do
+  if [ -e "$file" ]; then
+    ls -l "$file"
+  fi
+done
 
-mount -t xfs \
-  -o ro,nouuid,norecovery,nosuid,nodev,noexec \
-  /dev/nvme1n1p3 \
-  /mnt/ire-recovered-root
+echo "===== SSM SYSTEMD SERVICE FILES ====="
+for file in \
+  "$ROOT/usr/lib/systemd/system/amazon-ssm-agent.service" \
+  "$ROOT/lib/systemd/system/amazon-ssm-agent.service" \
+  "$ROOT/etc/systemd/system/amazon-ssm-agent.service"
+do
+  if [ -e "$file" ]; then
+    ls -l "$file"
+    sed -n '1,60p' "$file"
+  fi
+done
 
-findmnt /mnt/ire-recovered-root
+echo "===== SSM INSTALLATION DIRECTORIES ====="
+for dir in \
+  "$ROOT/var/lib/amazon/ssm" \
+  "$ROOT/etc/amazon/ssm" \
+  "$ROOT/var/log/amazon/ssm"
+do
+  if [ -d "$dir" ]; then
+    ls -ld "$dir"
+  fi
+done
+
+echo "===== COMPLETED ====="
