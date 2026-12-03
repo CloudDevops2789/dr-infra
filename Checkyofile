@@ -1,22 +1,15 @@
 set -euo pipefail
-
-mkdir -p /root/ire-repair
 cd /root/ire-repair
 
-curl -fL --retry 3 \
-  -o amazon-ssm-agent.rpm \
-  "https://s3.us-east-2.amazonaws.com/amazon-ssm-us-east-2/latest/linux_amd64/amazon-ssm-agent.rpm"
+curl -fL \
+  -o amazon-ssm-agent.rpm.sig \
+  "https://s3.us-east-2.amazonaws.com/amazon-ssm-us-east-2/latest/linux_amd64/amazon-ssm-agent.rpm.sig"
 
-echo "===== PACKAGE DETAILS ====="
-rpm -qp --queryformat \
-  '%{NAME} %{VERSION}-%{RELEASE} %{ARCH}\n' \
+gpg --show-keys --with-colons \
+  amazon-ssm-agent.gpg | grep '^fpr:'
+
+gpg --import amazon-ssm-agent.gpg
+
+gpg --verify \
+  amazon-ssm-agent.rpm.sig \
   amazon-ssm-agent.rpm
-
-echo "===== PACKAGE DEPENDENCIES ====="
-rpm -qp --requires amazon-ssm-agent.rpm
-
-echo "===== INSTALLATION SCRIPTLETS ====="
-rpm -qp --scripts amazon-ssm-agent.rpm
-
-echo "===== FILE CHECKSUM ====="
-sha256sum amazon-ssm-agent.rpm
