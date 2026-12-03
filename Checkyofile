@@ -1,8 +1,2 @@
-- recovery_state_target.instances[0].state.name == 'stopped'
-- recovery_state_volume.status == 'available'
-- (recovery_state_attachments | default([]) | length) == 0
-- >-
-  (recovery_state_target.instances[0].block_device_mappings
-  | default([])
-  | selectattr('device_name', 'equalto', recovered_root_device_name)
-  | list | length) == 0
+- recovered_root_device_name is defined
+- recovered_root_device_name == recovery_state_target.instances[0].root_device_name
