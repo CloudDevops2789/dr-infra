@@ -1,81 +1,82 @@
-# ------------------------------------------------------------------
-# Linux Offline SSM Recovery
-# ------------------------------------------------------------------
+  # ------------------------------------------------------------------
+  # Linux Offline SSM Recovery
+  # ------------------------------------------------------------------
 
-- name: "F:IRE Linux Recovery 01 - Prepare Recovery"
-  description: "Discover recovered Linux EC2, preserve root volume metadata, create rollback snapshot and attach root EBS to recovery helper."
-  organization: "{{ aap_org }}"
-  project: "IRE Infrastructure as Code(CaC) Bootstrap"
-  playbook: "playbooks/recovery/prepare_linux_ssm_recovery.yml"
-  execution_environment: "CAC_Custom_EE"
-  inventory: "IRE-Inventory"
-  job_type: "run"
-  verbosity: 0
-  timeout: 0
-  allow_simultaneous: false
-  use_fact_cache: false
-  survey_enabled: false
-  become_enabled: false
-  diff_mode: false
-  ask_variables_on_launch: true
-  credentials:
-    - "Fairview Delinea AWS Credential"
-  extra_vars: {}
+  - name: "F:IRE Linux Recovery 01 - Prepare Recovery"
+    description: "Create rollback snapshot and attach recovered root EBS to helper."
+    organization: "{{ aap_org }}"
+    project: "IRE Infrastructure as Code(CaC) Bootstrap"
+    playbook: "playbooks/recovery/prepare_linux_ssm_recovery.yml"
+    execution_environment: "CAC_Custom_EE"
+    inventory: "IRE-Inventory"
+    job_type: "run"
+    verbosity: 0
+    timeout: 0
+    allow_simultaneous: false
+    use_fact_cache: false
+    survey_enabled: false
+    become_enabled: false
+    diff_mode: false
+    ask_variables_on_launch: true
+    credentials:
+      - "Fairview Delinea AWS Credential"
+    extra_vars:
+      assume_role_role_arn: "arn:aws:iam::611913894353:role/fhs-main-test-ire-redhataap-role"
+      assume_role_aws_region: "us-east-2"
+      assume_role_expected_account_id: "611913894353"
+      recovered_instance_id: "<TARGET_INSTANCE_ID>"
+      recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
+      recovered_expected_vpc_id: "vpc-0d58dba63eaed9793"
 
-- name: "F:IRE Linux Recovery 02 - Offline Remediation"
-  description: "Discover recovered Linux filesystems, install or repair SSM Agent, configure sudo access and release the recovered root volume."
-  organization: "{{ aap_org }}"
-  project: "IRE Infrastructure as Code(CaC) Bootstrap"
-  playbook: "playbooks/recovery/remediate_linux_ssm_recovery.yml"
-  execution_environment: "CAC_Custom_EE"
-  inventory: "IRE-Inventory"
-  job_type: "run"
-  verbosity: 0
-  timeout: 0
-  allow_simultaneous: false
-  use_fact_cache: false
-  survey_enabled: false
-  become_enabled: false
-  diff_mode: false
-  ask_variables_on_launch: true
-  credentials:
-    - "Fairview Delinea AWS Credential"
-  extra_vars: {}
+  - name: "F:IRE Linux Recovery 02 - Offline Remediation"
+    description: "Discover filesystems, repair SSM Agent, configure sudo and release root EBS."
+    organization: "{{ aap_org }}"
+    project: "IRE Infrastructure as Code(CaC) Bootstrap"
+    playbook: "playbooks/recovery/remediate_linux_ssm_recovery.yml"
+    execution_environment: "CAC_Custom_EE"
+    inventory: "IRE-Inventory"
+    job_type: "run"
+    verbosity: 0
+    timeout: 0
+    allow_simultaneous: false
+    use_fact_cache: false
+    survey_enabled: false
+    become_enabled: false
+    diff_mode: false
+    ask_variables_on_launch: true
+    credentials:
+      - "Fairview Delinea AWS Credential"
+    extra_vars:
+      assume_role_role_arn: "arn:aws:iam::611913894353:role/fhs-main-test-ire-redhataap-role"
+      assume_role_aws_region: "us-east-2"
+      assume_role_expected_account_id: "611913894353"
+      recovered_instance_id: "<TARGET_INSTANCE_ID>"
+      recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
+      recovered_expected_vpc_id: "vpc-0d58dba63eaed9793"
 
-- name: "F:IRE Linux Recovery 03 - Restore and Validate"
-  description: "Restore original root EBS attachment and DeleteOnTermination, associate IAM instance profile, start recovered EC2 and validate SSM connectivity."
-  organization: "{{ aap_org }}"
-  project: "IRE Infrastructure as Code(CaC) Bootstrap"
-  playbook: "playbooks/recovery/restore_linux_ssm_recovery.yml"
-  execution_environment: "CAC_Custom_EE"
-  inventory: "IRE-Inventory"
-  job_type: "run"
-  verbosity: 0
-  timeout: 0
-  allow_simultaneous: false
-  use_fact_cache: false
-  survey_enabled: false
-  become_enabled: false
-  diff_mode: false
-  ask_variables_on_launch: true
-  credentials:
-    - "Fairview Delinea AWS Credential"
-  extra_vars: {}
-jt 1 and 2
-assume_role_role_arn: "<IAM_ROLE_ARN>"
-assume_role_aws_region: "us-east-2"
-assume_role_expected_account_id: "<AWS_ACCOUNT_ID>"
-
-recovered_instance_id: "<TARGET_INSTANCE_ID>"
-recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
-recovered_expected_vpc_id: "<VPC_ID>"
-
-jt3
-assume_role_role_arn: "<IAM_ROLE_ARN>"
-assume_role_aws_region: "us-east-2"
-assume_role_expected_account_id: "<AWS_ACCOUNT_ID>"
-
-recovered_instance_id: "<TARGET_INSTANCE_ID>"
-recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
-recovered_expected_vpc_id: "<VPC_ID>"
-recovered_instance_profile_name: "<INSTANCE_PROFILE_NAME>"
+  - name: "F:IRE Linux Recovery 03 - Restore and Validate"
+    description: "Restore root EBS, associate IAM profile, start EC2 and validate SSM."
+    organization: "{{ aap_org }}"
+    project: "IRE Infrastructure as Code(CaC) Bootstrap"
+    playbook: "playbooks/recovery/restore_linux_ssm_recovery.yml"
+    execution_environment: "CAC_Custom_EE"
+    inventory: "IRE-Inventory"
+    job_type: "run"
+    verbosity: 0
+    timeout: 0
+    allow_simultaneous: false
+    use_fact_cache: false
+    survey_enabled: false
+    become_enabled: false
+    diff_mode: false
+    ask_variables_on_launch: true
+    credentials:
+      - "Fairview Delinea AWS Credential"
+    extra_vars:
+      assume_role_role_arn: "arn:aws:iam::611913894353:role/fhs-main-test-ire-redhataap-role"
+      assume_role_aws_region: "us-east-2"
+      assume_role_expected_account_id: "611913894353"
+      recovered_instance_id: "<TARGET_INSTANCE_ID>"
+      recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
+      recovered_expected_vpc_id: "vpc-0d58dba63eaed9793"
+      recovered_instance_profile_name: "fv-ire-sandbox-use2-ssm-managed-compute"
