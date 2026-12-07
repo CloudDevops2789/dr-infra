@@ -1,18 +1,7 @@
-sudo -i
-
-echo "===== BLOCK DEVICE INVENTORY ====="
-lsblk -o NAME,SIZE,TYPE,FSTYPE,UUID,LABEL,SERIAL,MOUNTPOINTS
-
-echo "===== FILESYSTEM UUIDS ====="
-blkid
-
-echo "===== CURRENT MOUNTS ====="
-findmnt | grep -E 'ire-ssm|nvme1n1'
-
-echo "===== LVM INVENTORY ====="
-pvs
-vgs
-lvs
-
-echo "===== RECOVERY WORK DIRECTORY ====="
-ls -ld /mnt/ire-ssm*
+lsblk -o NAME,SIZE,TYPE,FSTYPE,SERIAL,MOUNTPOINTS
+pvs -o pv_name,pv_uuid,vg_name,vg_uuid
+vgs -o vg_name,vg_uuid,pv_count,lv_count
+lvs -o vg_name,lv_name,lv_attr,devices
+dmsetup info -c -o name,major,minor,open,attr
+swapon --show
+findmnt | grep -E 'rootvg|ire-ssm'
