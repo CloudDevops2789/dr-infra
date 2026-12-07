@@ -61,3 +61,21 @@
   credentials:
     - "Fairview Delinea AWS Credential"
   extra_vars: {}
+jt 1 and 2
+assume_role_role_arn: "<IAM_ROLE_ARN>"
+assume_role_aws_region: "us-east-2"
+assume_role_expected_account_id: "<AWS_ACCOUNT_ID>"
+
+recovered_instance_id: "<TARGET_INSTANCE_ID>"
+recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
+recovered_expected_vpc_id: "<VPC_ID>"
+
+jt3
+assume_role_role_arn: "<IAM_ROLE_ARN>"
+assume_role_aws_region: "us-east-2"
+assume_role_expected_account_id: "<AWS_ACCOUNT_ID>"
+
+recovered_instance_id: "<TARGET_INSTANCE_ID>"
+recovered_helper_instance_id: "<HELPER_INSTANCE_ID>"
+recovered_expected_vpc_id: "<VPC_ID>"
+recovered_instance_profile_name: "<INSTANCE_PROFILE_NAME>"
