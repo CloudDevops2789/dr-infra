@@ -1,2 +1,31 @@
-- recovered_root_device_name is defined
-- recovered_root_device_name == recovery_state_target.instances[0].root_device_name
+Write-Output "===== EXECUTION IDENTITY ====="
+whoami
+
+Write-Output "===== MYSQL SERVICES ====="
+Get-CimInstance Win32_Service |
+    Where-Object {
+        $_.Name -match 'mysql|maria' -or
+        $_.DisplayName -match 'mysql|maria'
+    } |
+    Format-List Name, DisplayName, State, StartMode, PathName
+
+Write-Output "===== MYSQL PROCESSES ====="
+Get-Process *mysql* -ErrorAction SilentlyContinue
+
+Write-Output "===== MYSQL LISTENING PORT ====="
+Get-NetTCPConnection -LocalPort 3306 `
+    -ErrorAction SilentlyContinue
+
+Write-Output "===== AVAILABLE DISK VOLUMES ====="
+Get-Volume |
+    Format-Table DriveLetter, FileSystemLabel, HealthStatus, SizeRemaining, Size
+
+Write-Output "===== MYSQL EXECUTABLE ====="
+Get-ChildItem "C:\Program Files\MySQL" `
+    -Filter mysql.exe -Recurse -ErrorAction SilentlyContinue
+
+Write-Output "===== RDP SERVICE ====="
+Get-Service TermService
+
+Write-Output "===== LOCAL ADMINISTRATORS ====="
+Get-LocalGroupMember -Group "Administrators"
